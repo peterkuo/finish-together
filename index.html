@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f3ec">
+  <meta name="description" content="Finish Together — backward kitchen timer that tells you when to start each dish so everything hits the table hot at once. Works offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Finish Together">
+  <meta property="og:description" content="Enter multiple dishes and cook times to work backward from one serving time. Circular kitchen timer with start cues and offline support.">
+  <title>Finish Together</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div id="crashBanner" class="crash-banner" role="alert" hidden>
+    <span data-text="errorRecovered">Something went wrong. Reload to recover cleanly.</span>
+    <button id="crashReload" type="button" data-text="reloadApp">Reload</button>
+  </div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="title-group">
+        <strong id="appTitle" data-text="appName">Finish Together</strong>
+        <small id="version" class="version-line" dir="ltr"><span id="releaseLabel">v001 · Beta</span> <span class="byline">by TaiOne</span></small>
+      </div>
+      <div class="topbar-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="dial-panel" aria-labelledby="dialCaption">
+        <div class="dial-frame">
+          <svg id="dialSvg" class="dial-svg" viewBox="0 0 320 320" role="img" aria-labelledby="dialCaption">
+            <circle class="dial-bezel-shadow" cx="160" cy="160" r="144" />
+            <circle class="dial-face" cx="160" cy="160" r="140" />
+            <rect class="dial-crown" x="148" y="8" width="24" height="14" rx="4" />
+            <g id="dialTicks" aria-hidden="true"></g>
+            <g id="dialTracks" aria-hidden="true"></g>
+            <g id="dialFinishLine" aria-hidden="true">
+              <line x1="160" y1="26" x2="160" y2="56" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" opacity="0.55" />
+            </g>
+            <g id="dialPointer" aria-hidden="true"></g>
+          </svg>
+          <div class="dial-readout">
+            <span id="dialCaption" class="dial-caption" data-text="totalTime">Total time</span>
+            <output id="dialPrimary" class="dial-primary" dir="ltr">08:00</output>
+            <div id="dialSub" class="dial-sub" dir="ltr"></div>
+          </div>
+        </div>
+
+        <div id="cueBanner" class="cue-banner" role="alert" aria-live="assertive" hidden>
+          <div class="cue-copy">
+            <span class="cue-dot" aria-hidden="true"></span>
+            <strong id="cueTitle"></strong>
+          </div>
+          <button id="cueAck" type="button" class="btn-cue" data-text="markStarted">Started</button>
+        </div>
+
+        <div class="mode-switch" role="group" aria-label="Start mode">
+          <button id="modeNow" type="button" class="seg-btn is-active" aria-pressed="true" data-text="modeNow">Start now</button>
+          <button id="modeAt" type="button" class="seg-btn" aria-pressed="false" data-text="modeAt">Serve at</button>
+        </div>
+
+        <div id="targetRow" class="target-row" hidden>
+          <label for="targetTime" data-text="serveTimeLabel">Target serving time</label>
+          <div class="target-controls">
+            <input id="targetTime" type="time" dir="ltr">
+            <button id="targetEarliest" type="button" class="btn-ghost" data-text="earliestBtn">Earliest</button>
+          </div>
+          <p id="targetHint" class="target-hint"></p>
+        </div>
+
+        <div class="primary-controls">
+          <button id="startPauseBtn" type="button" class="btn-primary">
+            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7V5z" fill="currentColor"/></svg>
+            <span id="startPauseLabel" data-text="finishTogetherBtn">Finish Together</span>
+          </button>
+          <button id="resetBtn" type="button" class="btn-secondary" hidden data-text="stopBtn">Stop</button>
+        </div>
+
+        <div class="status-strip">
+          <span id="wakeBadge" class="wake-badge">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="wakeText" data-text="wakeReady">Screen stays awake while running</span>
+          </span>
+          <button id="testSoundBtn" type="button" class="btn-inline">
+            <svg class="btn-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5zm4.5 3.5a5 5 0 010 7m2.8-9.8a9 9 0 010 12.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-text="testChime">Test chime</span>
+          </button>
+        </div>
+        <p class="background-note" data-text="backgroundNote">Keep this page visible for chimes. After returning from background, timers resync to the exact clock.</p>
+      </section>
+
+      <section class="list-panel" aria-labelledby="panelHeading">
+        <div class="panel-head">
+          <h1 id="panelHeading" data-text="dishesHeading">Dishes</h1>
+          <div class="panel-actions">
+            <button id="shareMenuBtn" type="button" class="btn-inline">
+              <svg class="btn-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zm9 7a3 3 0 100-6 3 3 0 000 6zM8.6 13.5l3.8 2.2m0-7.4L8.6 10.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span data-text="shareMenu">Share menu</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="presetBar" class="preset-bar" role="group" aria-label="Presets">
+          <button id="presetBreakfast" type="button" class="chip" data-text="presetBreakfast">Breakfast</button>
+          <button id="presetDinner" type="button" class="chip" data-text="presetDinner">Home dinner</button>
+          <button id="presetPasta" type="button" class="chip" data-text="presetPasta">Pasta night</button>
+        </div>
+
+        <div id="incomingMenuBar" class="incoming-bar" hidden>
+          <span id="incomingMenuText"></span>
+          <div class="incoming-actions">
+            <button id="applyIncomingBtn" type="button" class="btn-small-accent" data-text="applyShared">Load menu</button>
+            <button id="dismissIncomingBtn" type="button" class="btn-ghost" data-text="dismiss">Dismiss</button>
+          </div>
+        </div>
+
+        <ul id="dishList" class="dish-list"></ul>
+
+        <div id="addDishRow" class="add-row">
+          <button id="addDishBtn" type="button" class="btn-add">
+            <svg class="btn-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span data-text="addDish">Add dish</span>
+          </button>
+          <span id="dishCountHint" class="dish-count" dir="ltr"></span>
+        </div>
+
+        <div id="timelineSection" class="timeline-section">
+          <h2 class="sub-heading" data-text="timelineHeading">Start order</h2>
+          <ol id="timelineList" class="timeline-list"></ol>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <section class="prefs-section">
+      <h3 data-text="preferences">Preferences</h3>
+      <label class="pref-row">
+        <span data-text="soundEnabled">Play chimes on start cues</span>
+        <input id="prefSound" type="checkbox" checked>
+      </label>
+      <label class="pref-row">
+        <span data-text="chimeStyle">Chime tone</span>
+        <select id="prefTone">
+          <option value="bell" data-text="toneBell">Warm bell</option>
+          <option value="double" data-text="toneDouble">Crisp chime</option>
+          <option value="soft" data-text="toneSoft">Soft wood</option>
+        </select>
+      </label>
+      <label class="pref-row">
+        <span data-text="vibrateEnabled">Vibrate when supported</span>
+        <input id="prefVibrate" type="checkbox" checked>
+      </label>
+    </section>
+
+    <div class="help-copy">
+      <h3 data-text="howToUse">How it works</h3>
+      <p data-text="helpStep1"></p>
+      <p data-text="helpStep2"></p>
+      <p data-text="helpStep3"></p>
+      <p data-text="helpPrivacy"></p>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="finish-together.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Explore more apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=finish-together&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+</body>
+</html>
