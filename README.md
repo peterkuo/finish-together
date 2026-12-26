@@ -5,7 +5,7 @@ A backward kitchen timer for iPhone, iPad, Android phones and tablets, and deskt
 **Live site:** [https://peterkuo.github.io/finish-together/](https://peterkuo.github.io/finish-together/)  
 **More apps:** [TaiOne Web Apps Directory](https://peterkuo.github.io/webApps/)
 
-> Status: **v001 · Beta** — core workflow verified, awaiting real-device polish before dropping Beta.
+> Status: **v002 · Beta** — core workflow and review top fixes verified, awaiting real-device polish before dropping Beta.
 
 ## Features
 

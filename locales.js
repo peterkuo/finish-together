@@ -119,7 +119,9 @@ const messages = {
     "pDinner4": "Garlic greens",
     "pPasta1": "Boil pasta",
     "pPasta2": "Garlic shrimp sauce",
-    "pPasta3": "Garlic bread"
+    "pPasta3": "Garlic bread",
+    "editMenuBtn": "Edit menu",
+    "presetLoaded": "Loaded “{name}”"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -239,7 +241,9 @@ const messages = {
     "pDinner4": "蒜炒青菜",
     "pPasta1": "煮義大利麵",
     "pPasta2": "蒜香鮮蝦醬",
-    "pPasta3": "烤蒜香麵包"
+    "pPasta3": "烤蒜香麵包",
+    "editMenuBtn": "編輯菜單",
+    "presetLoaded": "已切換為「{name}」"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -359,7 +363,9 @@ const messages = {
     "pDinner4": "蒜炒青菜",
     "pPasta1": "煮意面",
     "pPasta2": "蒜香鲜虾酱",
-    "pPasta3": "烤蒜香面包"
+    "pPasta3": "烤蒜香面包",
+    "editMenuBtn": "编辑菜单",
+    "presetLoaded": "已切换为“{name}”"
   },
   "ja": {
     "name": "日本語",
@@ -479,7 +485,9 @@ const messages = {
     "pDinner4": "青菜炒め",
     "pPasta1": "パスタを茹でる",
     "pPasta2": "ガーリックシュリンプソース",
-    "pPasta3": "ガーリックトースト"
+    "pPasta3": "ガーリックトースト",
+    "editMenuBtn": "メニューを編集",
+    "presetLoaded": "「{name}」を読み込みました"
   },
   "ko": {
     "name": "한국어",
@@ -599,7 +607,9 @@ const messages = {
     "pDinner4": "마늘 채소볶음",
     "pPasta1": "파스타 삶기",
     "pPasta2": "갈릭 쉬림프 소스",
-    "pPasta3": "마늘빵"
+    "pPasta3": "마늘빵",
+    "editMenuBtn": "메뉴 편집",
+    "presetLoaded": "“{name}” 불러옴"
   },
   "es": {
     "name": "Español",
@@ -719,7 +729,9 @@ const messages = {
     "pDinner4": "Verduras al ajillo",
     "pPasta1": "Hervir pasta",
     "pPasta2": "Salsa de gambas",
-    "pPasta3": "Pan de ajo"
+    "pPasta3": "Pan de ajo",
+    "editMenuBtn": "Editar menú",
+    "presetLoaded": "Cargado «{name}»"
   },
   "pt": {
     "name": "Português",
@@ -839,7 +851,9 @@ const messages = {
     "pDinner4": "Verduras ao alho",
     "pPasta1": "Cozinhar massa",
     "pPasta2": "Molho de camarão",
-    "pPasta3": "Pão de alho"
+    "pPasta3": "Pão de alho",
+    "editMenuBtn": "Editar menu",
+    "presetLoaded": "Carregado “{name}”"
   },
   "fr": {
     "name": "Français",
@@ -959,7 +973,9 @@ const messages = {
     "pDinner4": "Légumes à l’ail",
     "pPasta1": "Cuire les pâtes",
     "pPasta2": "Sauce crevettes ail",
-    "pPasta3": "Pain à l’ail"
+    "pPasta3": "Pain à l’ail",
+    "editMenuBtn": "Modifier le menu",
+    "presetLoaded": "« {name} » chargé"
   },
   "de": {
     "name": "Deutsch",
@@ -1079,7 +1095,9 @@ const messages = {
     "pDinner4": "Knoblauchgemüse",
     "pPasta1": "Pasta kochen",
     "pPasta2": "Garnelensoße",
-    "pPasta3": "Knoblauchbrot"
+    "pPasta3": "Knoblauchbrot",
+    "editMenuBtn": "Menü bearbeiten",
+    "presetLoaded": "„{name}“ geladen"
   },
   "it": {
     "name": "Italiano",
@@ -1199,7 +1217,9 @@ const messages = {
     "pDinner4": "Verdure all’aglio",
     "pPasta1": "Cuocere la pasta",
     "pPasta2": "Sugo di gamberi",
-    "pPasta3": "Pane all’aglio"
+    "pPasta3": "Pane all’aglio",
+    "editMenuBtn": "Modifica menu",
+    "presetLoaded": "Caricato “{name}”"
   },
   "ru": {
     "name": "Русский",
@@ -1319,7 +1339,9 @@ const messages = {
     "pDinner4": "Зелень с чесноком",
     "pPasta1": "Варка пасты",
     "pPasta2": "Соус с креветками",
-    "pPasta3": "Чесночный хлеб"
+    "pPasta3": "Чесночный хлеб",
+    "editMenuBtn": "Изменить меню",
+    "presetLoaded": "Загружено: «{name}»"
   },
   "tr": {
     "name": "Türkçe",
@@ -1439,7 +1461,9 @@ const messages = {
     "pDinner4": "Sarımsaklı sebze",
     "pPasta1": "Makarna haşlama",
     "pPasta2": "Karides sosu",
-    "pPasta3": "Sarımsaklı ekmek"
+    "pPasta3": "Sarımsaklı ekmek",
+    "editMenuBtn": "Menüyü düzenle",
+    "presetLoaded": "“{name}” yüklendi"
   },
   "ar": {
     "name": "العربية",
@@ -1559,7 +1583,9 @@ const messages = {
     "pDinner4": "خضار بالثوم",
     "pPasta1": "سلق المعكرونة",
     "pPasta2": "صلصة الروبيان",
-    "pPasta3": "خبز بالثوم"
+    "pPasta3": "خبز بالثوم",
+    "editMenuBtn": "تعديل القائمة",
+    "presetLoaded": "تم تحميل «{name}»"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1679,7 +1705,9 @@ const messages = {
     "pDinner4": "लहसुनी सब्ज़ी",
     "pPasta1": "पास्ता उबालना",
     "pPasta2": "श्रिंप सॉस",
-    "pPasta3": "गार्लिक ब्रेड"
+    "pPasta3": "गार्लिक ब्रेड",
+    "editMenuBtn": "मेनू संपादित करें",
+    "presetLoaded": "“{name}” लोड किया गया"
   },
   "bn": {
     "name": "বাংলা",
@@ -1799,7 +1827,9 @@ const messages = {
     "pDinner4": "রসুনের শাক",
     "pPasta1": "পাস্তা সেদ্ধ",
     "pPasta2": "চিংড়ি সস",
-    "pPasta3": "গার্লিক ব্রেড"
+    "pPasta3": "গার্লিক ব্রেড",
+    "editMenuBtn": "মেনু সম্পাদনা",
+    "presetLoaded": "“{name}” লোড হয়েছে"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1919,7 +1949,9 @@ const messages = {
     "pDinner4": "Sayur bawang",
     "pPasta1": "Rebus pasta",
     "pPasta2": "Saus udang",
-    "pPasta3": "Roti bawang"
+    "pPasta3": "Roti bawang",
+    "editMenuBtn": "Edit menu",
+    "presetLoaded": "“{name}” dimuat"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2039,7 +2071,9 @@ const messages = {
     "pDinner4": "Rau xào tỏi",
     "pPasta1": "Luộc mì Ý",
     "pPasta2": "Sốt tôm tỏi",
-    "pPasta3": "Bánh mì bơ tỏi"
+    "pPasta3": "Bánh mì bơ tỏi",
+    "editMenuBtn": "Sửa thực đơn",
+    "presetLoaded": "Đã tải “{name}”"
   },
   "th": {
     "name": "ไทย",
@@ -2159,7 +2193,9 @@ const messages = {
     "pDinner4": "ผัดผักกระเทียม",
     "pPasta1": "ต้มพาสต้า",
     "pPasta2": "ซอสกุ้งกระเทียม",
-    "pPasta3": "ขนมปังกระเทียม"
+    "pPasta3": "ขนมปังกระเทียม",
+    "editMenuBtn": "แก้ไขเมนู",
+    "presetLoaded": "โหลด “{name}” แล้ว"
   }
 };
 

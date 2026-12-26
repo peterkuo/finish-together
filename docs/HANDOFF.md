@@ -8,7 +8,7 @@
 ## 使用者已確認的偏好、專案例外及原因
 - 使用者已一次性授權自主設計規格、實作、驗收、單檔離線版、`git & gh` 建立公開儲存庫 `peterkuo/finish-together`、啟用 Pages（標記 `v001 · Beta`）、公開目錄走投遞箱 `--queue` 同步與標準收尾。
 - **R053 分享歸類**：屬「可分享設定型工具」，主頁菜單標題列提供「分享菜單」按鈕，將 `[菜名, 分鐘數]` 編碼至 `#menu=` 片段。
-- **版本顯示**：`version.js` 嚴格保持 `const RELEASE = 'v001';`，頁首顯示層加註低調 `v001 · Beta by TaiOne`。
+- **版本顯示**：`version.js` 嚴格保持 `const RELEASE = 'v002';`，頁首顯示層加註低調 `v002 · Beta by TaiOne`。
 
 ## 檔案分工、資料保存、版本與快取機制
 - 核心檔案：`index.html`、`style.css`、`app.js`、`locales.js`（18 語系）、`version.js`、`site.js`、`sw.js`、`download.js`、`versions.js`、`manifest.webmanifest`、`offline.html`。
@@ -52,6 +52,11 @@ node tools/publish-app.mjs finish-together --publish --queue
 - 依規範走投遞箱 `directory_queue` 同步公開目錄 `webApps`，不搶佔 `webApps` 鎖。
 
 ## 已測項目與結果、實機待測項目
+- **2026-12-26（v002 · 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕）**：
+  - 待機態隱藏 `#timelineSection` 消除雙清單重複，將 `.background-note` 收進 `#helpDialog`，`#wakeBadge` 改為僅運行態顯示，並微調手機端錶盤尺寸與長時程 `.dial-primary.is-long` 字級。
+  - 修復 `0.5` 分鐘按 `−` 反向跳增回 `1` 的 Bug，`.dish-mins` 同步監聽 `input` 即時更新錶盤；多菜同時下鍋橫幅直接列出到期菜名；預設菜單切換接上 Undo Toast（並升級為 Top Layer `popover="manual"` 與 44px 熱區）；結束態 `#resetBtn` 文案改為「編輯菜單」（18 語系補齊 `editMenuBtn` 與 `presetLoaded`）。
+  - 強化 `#shareMenuBtn`：分享／複製連結時一併附帶純文字下鍋順序摘要。
+  - 已重建 `offline.html`，驗證結果：`node --test tools/verify.mjs` 19/19 PASS、`stability-lint.mjs` 0 error / 0 warn、`stability-smoke.mjs` 5/5 gates PASS。
 - `node --test tools/verify.mjs`：19/19 通過（含 18 語系、`offline.html` 自包含、離線白名單、Service Worker 雙快取、GoatCounter 隱私隔離、歷史版隔離、`directory-names.json`、零孤兒控件）。
 - `node tools/stability-lint.mjs finish-together --strict`：PASS（0 error(s), 0 warn(s)）。
 - `node tools/stability-smoke.mjs finish-together`：PASS（5/5 gates）。

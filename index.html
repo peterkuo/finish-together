@@ -33,7 +33,7 @@
     <header class="topbar">
       <div class="title-group">
         <strong id="appTitle" data-text="appName">Finish Together</strong>
-        <small id="version" class="version-line" dir="ltr"><span id="releaseLabel">v001 · Beta</span> <span class="byline">by TaiOne</span></small>
+        <small id="version" class="version-line" dir="ltr"><span id="releaseLabel">v002 · Beta</span> <span class="byline">by TaiOne</span></small>
       </div>
       <div class="topbar-actions">
         <select id="language" aria-label="Language"></select>
@@ -93,7 +93,7 @@
         </div>
 
         <div class="status-strip">
-          <span id="wakeBadge" class="wake-badge">
+          <span id="wakeBadge" class="wake-badge" hidden>
             <span class="status-dot" aria-hidden="true"></span>
             <span id="wakeText" data-text="wakeReady">Screen stays awake while running</span>
           </span>
@@ -102,7 +102,6 @@
             <span data-text="testChime">Test chime</span>
           </button>
         </div>
-        <p class="background-note" data-text="backgroundNote">Keep this page visible for chimes. After returning from background, timers resync to the exact clock.</p>
       </section>
 
       <section class="list-panel" aria-labelledby="panelHeading">
@@ -140,7 +139,7 @@
           <span id="dishCountHint" class="dish-count" dir="ltr"></span>
         </div>
 
-        <div id="timelineSection" class="timeline-section">
+        <div id="timelineSection" class="timeline-section" hidden>
           <h2 class="sub-heading" data-text="timelineHeading">Start order</h2>
           <ol id="timelineList" class="timeline-list"></ol>
         </div>
@@ -148,7 +147,7 @@
     </div>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
     <span id="toastText"></span>
     <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
   </div>
@@ -184,6 +183,7 @@
       <p data-text="helpStep1"></p>
       <p data-text="helpStep2"></p>
       <p data-text="helpStep3"></p>
+      <p class="background-note" data-text="backgroundNote"></p>
       <p data-text="helpPrivacy"></p>
     </div>
 

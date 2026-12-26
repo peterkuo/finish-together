@@ -268,13 +268,17 @@ button:disabled {
 }
 
 .dial-primary {
-  font-size: clamp(1.9rem, 7vw, 2.65rem);
+  font-size: clamp(1.85rem, 6.8vw, 2.55rem);
   font-weight: 600;
   line-height: 1.08;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   color: var(--ink);
   white-space: nowrap;
+}
+
+.dial-primary.is-long {
+  font-size: clamp(1.38rem, 5.2vw, 2.02rem);
 }
 
 .dial-sub {
@@ -491,6 +495,10 @@ button:disabled {
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.wake-badge[hidden] + #testSoundBtn {
+  margin-inline: auto;
 }
 
 .wake-badge {
@@ -871,6 +879,10 @@ button:disabled {
 
 /* Mobile Compact Adjustments */
 @media (max-width: 520px) {
+  .dial-panel {
+    padding: 14px;
+    gap: 10px;
+  }
   .dish-card {
     grid-template-columns: 5px minmax(0, 1fr);
   }
@@ -885,7 +897,7 @@ button:disabled {
     gap: 8px;
   }
   .dial-frame {
-    width: min(74vw, 250px);
+    width: min(64vw, 220px);
   }
 }
 
@@ -897,16 +909,17 @@ button:disabled {
   }
 }
 
-/* Toast (never shifts layout) */
+/* Toast (Top Layer via Popover API with fixed fallback; never shifts layout) */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  inset: auto auto max(18px, env(safe-area-inset-bottom, 0px)) 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%);
   max-width: calc(100vw - 28px);
   background: var(--ink);
   color: var(--surface);
-  padding: 10px 14px;
+  padding: 8px 14px;
   border-radius: 999px;
   box-shadow: 0 8px 24px rgba(39, 48, 42, 0.24);
   display: inline-flex;
@@ -918,9 +931,9 @@ button:disabled {
 .toast[hidden] { display: none; }
 
 .toast-undo {
-  min-height: 36px;
-  min-width: 44px;
-  padding: 4px 12px;
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: 6px 14px;
   border-radius: 999px;
   background: var(--surface);
   color: var(--ink);

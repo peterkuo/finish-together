@@ -282,13 +282,17 @@ button:disabled {
 }
 
 .dial-primary {
-  font-size: clamp(1.9rem, 7vw, 2.65rem);
+  font-size: clamp(1.85rem, 6.8vw, 2.55rem);
   font-weight: 600;
   line-height: 1.08;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   color: var(--ink);
   white-space: nowrap;
+}
+
+.dial-primary.is-long {
+  font-size: clamp(1.38rem, 5.2vw, 2.02rem);
 }
 
 .dial-sub {
@@ -505,6 +509,10 @@ button:disabled {
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.wake-badge[hidden] + #testSoundBtn {
+  margin-inline: auto;
 }
 
 .wake-badge {
@@ -885,6 +893,10 @@ button:disabled {
 
 /* Mobile Compact Adjustments */
 @media (max-width: 520px) {
+  .dial-panel {
+    padding: 14px;
+    gap: 10px;
+  }
   .dish-card {
     grid-template-columns: 5px minmax(0, 1fr);
   }
@@ -899,7 +911,7 @@ button:disabled {
     gap: 8px;
   }
   .dial-frame {
-    width: min(74vw, 250px);
+    width: min(64vw, 220px);
   }
 }
 
@@ -911,16 +923,17 @@ button:disabled {
   }
 }
 
-/* Toast (never shifts layout) */
+/* Toast (Top Layer via Popover API with fixed fallback; never shifts layout) */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  inset: auto auto max(18px, env(safe-area-inset-bottom, 0px)) 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%);
   max-width: calc(100vw - 28px);
   background: var(--ink);
   color: var(--surface);
-  padding: 10px 14px;
+  padding: 8px 14px;
   border-radius: 999px;
   box-shadow: 0 8px 24px rgba(39, 48, 42, 0.24);
   display: inline-flex;
@@ -932,9 +945,9 @@ button:disabled {
 .toast[hidden] { display: none; }
 
 .toast-undo {
-  min-height: 36px;
-  min-width: 44px;
-  padding: 4px 12px;
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: 6px 14px;
   border-radius: 999px;
   background: var(--surface);
   color: var(--ink);
@@ -1144,7 +1157,7 @@ pre {
     <header class="topbar">
       <div class="title-group">
         <strong id="appTitle" data-text="appName">Finish Together</strong>
-        <small id="version" class="version-line" dir="ltr"><span id="releaseLabel">v001 · Beta</span> <span class="byline">by TaiOne</span></small>
+        <small id="version" class="version-line" dir="ltr"><span id="releaseLabel">v002 · Beta</span> <span class="byline">by TaiOne</span></small>
       </div>
       <div class="topbar-actions">
         <select id="language" aria-label="Language"></select>
@@ -1204,7 +1217,7 @@ pre {
         </div>
 
         <div class="status-strip">
-          <span id="wakeBadge" class="wake-badge">
+          <span id="wakeBadge" class="wake-badge" hidden>
             <span class="status-dot" aria-hidden="true"></span>
             <span id="wakeText" data-text="wakeReady">Screen stays awake while running</span>
           </span>
@@ -1213,7 +1226,6 @@ pre {
             <span data-text="testChime">Test chime</span>
           </button>
         </div>
-        <p class="background-note" data-text="backgroundNote">Keep this page visible for chimes. After returning from background, timers resync to the exact clock.</p>
       </section>
 
       <section class="list-panel" aria-labelledby="panelHeading">
@@ -1251,7 +1263,7 @@ pre {
           <span id="dishCountHint" class="dish-count" dir="ltr"></span>
         </div>
 
-        <div id="timelineSection" class="timeline-section">
+        <div id="timelineSection" class="timeline-section" hidden>
           <h2 class="sub-heading" data-text="timelineHeading">Start order</h2>
           <ol id="timelineList" class="timeline-list"></ol>
         </div>
@@ -1259,7 +1271,7 @@ pre {
     </div>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
     <span id="toastText"></span>
     <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
   </div>
@@ -1295,6 +1307,7 @@ pre {
       <p data-text="helpStep1"></p>
       <p data-text="helpStep2"></p>
       <p data-text="helpStep3"></p>
+      <p class="background-note" data-text="backgroundNote"></p>
       <p data-text="helpPrivacy"></p>
     </div>
 
@@ -1329,7 +1342,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1453,7 +1466,9 @@ const messages = {
     "pDinner4": "Garlic greens",
     "pPasta1": "Boil pasta",
     "pPasta2": "Garlic shrimp sauce",
-    "pPasta3": "Garlic bread"
+    "pPasta3": "Garlic bread",
+    "editMenuBtn": "Edit menu",
+    "presetLoaded": "Loaded “{name}”"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1573,7 +1588,9 @@ const messages = {
     "pDinner4": "蒜炒青菜",
     "pPasta1": "煮義大利麵",
     "pPasta2": "蒜香鮮蝦醬",
-    "pPasta3": "烤蒜香麵包"
+    "pPasta3": "烤蒜香麵包",
+    "editMenuBtn": "編輯菜單",
+    "presetLoaded": "已切換為「{name}」"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1693,7 +1710,9 @@ const messages = {
     "pDinner4": "蒜炒青菜",
     "pPasta1": "煮意面",
     "pPasta2": "蒜香鲜虾酱",
-    "pPasta3": "烤蒜香面包"
+    "pPasta3": "烤蒜香面包",
+    "editMenuBtn": "编辑菜单",
+    "presetLoaded": "已切换为“{name}”"
   },
   "ja": {
     "name": "日本語",
@@ -1813,7 +1832,9 @@ const messages = {
     "pDinner4": "青菜炒め",
     "pPasta1": "パスタを茹でる",
     "pPasta2": "ガーリックシュリンプソース",
-    "pPasta3": "ガーリックトースト"
+    "pPasta3": "ガーリックトースト",
+    "editMenuBtn": "メニューを編集",
+    "presetLoaded": "「{name}」を読み込みました"
   },
   "ko": {
     "name": "한국어",
@@ -1933,7 +1954,9 @@ const messages = {
     "pDinner4": "마늘 채소볶음",
     "pPasta1": "파스타 삶기",
     "pPasta2": "갈릭 쉬림프 소스",
-    "pPasta3": "마늘빵"
+    "pPasta3": "마늘빵",
+    "editMenuBtn": "메뉴 편집",
+    "presetLoaded": "“{name}” 불러옴"
   },
   "es": {
     "name": "Español",
@@ -2053,7 +2076,9 @@ const messages = {
     "pDinner4": "Verduras al ajillo",
     "pPasta1": "Hervir pasta",
     "pPasta2": "Salsa de gambas",
-    "pPasta3": "Pan de ajo"
+    "pPasta3": "Pan de ajo",
+    "editMenuBtn": "Editar menú",
+    "presetLoaded": "Cargado «{name}»"
   },
   "pt": {
     "name": "Português",
@@ -2173,7 +2198,9 @@ const messages = {
     "pDinner4": "Verduras ao alho",
     "pPasta1": "Cozinhar massa",
     "pPasta2": "Molho de camarão",
-    "pPasta3": "Pão de alho"
+    "pPasta3": "Pão de alho",
+    "editMenuBtn": "Editar menu",
+    "presetLoaded": "Carregado “{name}”"
   },
   "fr": {
     "name": "Français",
@@ -2293,7 +2320,9 @@ const messages = {
     "pDinner4": "Légumes à l’ail",
     "pPasta1": "Cuire les pâtes",
     "pPasta2": "Sauce crevettes ail",
-    "pPasta3": "Pain à l’ail"
+    "pPasta3": "Pain à l’ail",
+    "editMenuBtn": "Modifier le menu",
+    "presetLoaded": "« {name} » chargé"
   },
   "de": {
     "name": "Deutsch",
@@ -2413,7 +2442,9 @@ const messages = {
     "pDinner4": "Knoblauchgemüse",
     "pPasta1": "Pasta kochen",
     "pPasta2": "Garnelensoße",
-    "pPasta3": "Knoblauchbrot"
+    "pPasta3": "Knoblauchbrot",
+    "editMenuBtn": "Menü bearbeiten",
+    "presetLoaded": "„{name}“ geladen"
   },
   "it": {
     "name": "Italiano",
@@ -2533,7 +2564,9 @@ const messages = {
     "pDinner4": "Verdure all’aglio",
     "pPasta1": "Cuocere la pasta",
     "pPasta2": "Sugo di gamberi",
-    "pPasta3": "Pane all’aglio"
+    "pPasta3": "Pane all’aglio",
+    "editMenuBtn": "Modifica menu",
+    "presetLoaded": "Caricato “{name}”"
   },
   "ru": {
     "name": "Русский",
@@ -2653,7 +2686,9 @@ const messages = {
     "pDinner4": "Зелень с чесноком",
     "pPasta1": "Варка пасты",
     "pPasta2": "Соус с креветками",
-    "pPasta3": "Чесночный хлеб"
+    "pPasta3": "Чесночный хлеб",
+    "editMenuBtn": "Изменить меню",
+    "presetLoaded": "Загружено: «{name}»"
   },
   "tr": {
     "name": "Türkçe",
@@ -2773,7 +2808,9 @@ const messages = {
     "pDinner4": "Sarımsaklı sebze",
     "pPasta1": "Makarna haşlama",
     "pPasta2": "Karides sosu",
-    "pPasta3": "Sarımsaklı ekmek"
+    "pPasta3": "Sarımsaklı ekmek",
+    "editMenuBtn": "Menüyü düzenle",
+    "presetLoaded": "“{name}” yüklendi"
   },
   "ar": {
     "name": "العربية",
@@ -2893,7 +2930,9 @@ const messages = {
     "pDinner4": "خضار بالثوم",
     "pPasta1": "سلق المعكرونة",
     "pPasta2": "صلصة الروبيان",
-    "pPasta3": "خبز بالثوم"
+    "pPasta3": "خبز بالثوم",
+    "editMenuBtn": "تعديل القائمة",
+    "presetLoaded": "تم تحميل «{name}»"
   },
   "hi": {
     "name": "हिन्दी",
@@ -3013,7 +3052,9 @@ const messages = {
     "pDinner4": "लहसुनी सब्ज़ी",
     "pPasta1": "पास्ता उबालना",
     "pPasta2": "श्रिंप सॉस",
-    "pPasta3": "गार्लिक ब्रेड"
+    "pPasta3": "गार्लिक ब्रेड",
+    "editMenuBtn": "मेनू संपादित करें",
+    "presetLoaded": "“{name}” लोड किया गया"
   },
   "bn": {
     "name": "বাংলা",
@@ -3133,7 +3174,9 @@ const messages = {
     "pDinner4": "রসুনের শাক",
     "pPasta1": "পাস্তা সেদ্ধ",
     "pPasta2": "চিংড়ি সস",
-    "pPasta3": "গার্লিক ব্রেড"
+    "pPasta3": "গার্লিক ব্রেড",
+    "editMenuBtn": "মেনু সম্পাদনা",
+    "presetLoaded": "“{name}” লোড হয়েছে"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -3253,7 +3296,9 @@ const messages = {
     "pDinner4": "Sayur bawang",
     "pPasta1": "Rebus pasta",
     "pPasta2": "Saus udang",
-    "pPasta3": "Roti bawang"
+    "pPasta3": "Roti bawang",
+    "editMenuBtn": "Edit menu",
+    "presetLoaded": "“{name}” dimuat"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3373,7 +3418,9 @@ const messages = {
     "pDinner4": "Rau xào tỏi",
     "pPasta1": "Luộc mì Ý",
     "pPasta2": "Sốt tôm tỏi",
-    "pPasta3": "Bánh mì bơ tỏi"
+    "pPasta3": "Bánh mì bơ tỏi",
+    "editMenuBtn": "Sửa thực đơn",
+    "presetLoaded": "Đã tải “{name}”"
   },
   "th": {
     "name": "ไทย",
@@ -3493,7 +3540,9 @@ const messages = {
     "pDinner4": "ผัดผักกระเทียม",
     "pPasta1": "ต้มพาสต้า",
     "pPasta2": "ซอสกุ้งกระเทียม",
-    "pPasta3": "ขนมปังกระเทียม"
+    "pPasta3": "ขนมปังกระเทียม",
+    "editMenuBtn": "แก้ไขเมนู",
+    "presetLoaded": "โหลด “{name}” แล้ว"
   }
 };
 
@@ -3848,6 +3897,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const badge = el('wakeBadge');
     const text = el('wakeText');
     if (!badge || !text) return;
+    badge.hidden = state.status !== 'running';
     badge.classList.toggle('is-active', wakeState === 'active');
     badge.classList.toggle('is-warn', wakeState === 'unsupported');
     if (wakeState === 'active') text.textContent = fmt('wakeActive');
@@ -3932,9 +3982,20 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     }
   }
 
-  // Toast with optional Undo (fixed overlay; zero layout shift)
+  // Toast with optional Undo (Top Layer via Popover API; zero layout shift)
   let toastTimer = null;
   let undoAction = null;
+
+  function hideToast() {
+    const toast = el('toast');
+    if (!toast) return;
+    if (typeof toast.hidePopover === 'function') {
+      try { toast.hidePopover(); } catch {}
+    }
+    toast.hidden = true;
+    undoAction = null;
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+  }
 
   function showToast(message, undoFn = null, durationMs = 2600) {
     const toast = el('toast');
@@ -3946,11 +4007,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     undoAction = undoFn;
     undoBtn.hidden = !undoFn;
     toast.hidden = false;
-    toastTimer = setTimeout(() => {
-      toast.hidden = true;
-      undoAction = null;
-      toastTimer = null;
-    }, undoFn ? 4500 : durationMs);
+    if (typeof toast.showPopover === 'function') {
+      try { toast.showPopover(); } catch {}
+    }
+    toastTimer = setTimeout(hideToast, undoFn ? 4500 : durationMs);
   }
 
   // SVG circular dial static ticks
@@ -4102,14 +4162,21 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       const next = rows.find(r => r.phase === 'waiting');
       sub.textContent = next ? fmt('nextStartSub', { name: next.dish.name, time: formatShortOffset(next.startAtMs - now) }) : fmt('allCookingSub');
     }
+    primary.classList.toggle('is-long', primary.textContent.length >= 7);
 
     // Cue banner
     const cueBanner = el('cueBanner');
     const cueTitle = el('cueTitle');
     if (cueRows.length > 0 && state.status === 'running') {
-      cueTitle.textContent = cueRows.length === 1
-        ? fmt('cueTitleSingle', { name: cueRows[0].dish.name })
-        : fmt('cueTitleMulti', { n: cueRows.length });
+      if (cueRows.length === 1) {
+        const name = cueRows[0].dish.name || fmt('defaultDish', { n: cueRows[0].originalIndex + 1 });
+        cueTitle.textContent = fmt('cueTitleSingle', { name });
+      } else {
+        const names = cueRows
+          .map(r => r.dish.name || fmt('defaultDish', { n: r.originalIndex + 1 }))
+          .join(' · ');
+        cueTitle.textContent = `${fmt('cueTitleMulti', { n: cueRows.length })} — ${names}`;
+      }
       cueBanner.hidden = false;
     } else {
       cueBanner.hidden = true;
@@ -4192,7 +4259,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       minusBtn.textContent = '−';
       minusBtn.setAttribute('aria-label', fmt('decreaseMin'));
       minusBtn.addEventListener('click', () => {
-        dish.minutes = clampMinutes(Math.max(1, dish.minutes - 1));
+        const step = dish.minutes <= 1 ? 0.5 : 1;
+        dish.minutes = clampMinutes(Math.max(MIN_MINUTES, dish.minutes - step));
         minInput.value = String(dish.minutes);
         state.activePreset = null;
         persistState();
@@ -4207,6 +4275,14 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       minInput.step = '0.5';
       minInput.value = String(dish.minutes);
       minInput.setAttribute('aria-label', fmt('minutesUnit'));
+      minInput.addEventListener('input', () => {
+        const raw = Number(minInput.value);
+        if (!Number.isFinite(raw) || raw < MIN_MINUTES || raw > MAX_MINUTES) return;
+        dish.minutes = clampMinutes(raw);
+        state.activePreset = null;
+        persistState();
+        updateLiveReadouts();
+      });
       minInput.addEventListener('change', () => {
         dish.minutes = clampMinutes(minInput.value);
         minInput.value = String(dish.minutes);
@@ -4262,8 +4338,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   function renderTimeline(schedule, now) {
+    const section = el('timelineSection');
     const list = el('timelineList');
-    if (!list) return;
+    if (section) section.hidden = state.status === 'idle';
+    if (!list || state.status === 'idle') return;
     list.replaceChildren();
 
     for (const row of schedule.rows) {
@@ -4407,9 +4485,13 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       resetBtn.hidden = false;
     }
 
-    const confirming = Date.now() < stopConfirmUntil;
+    const confirming = state.status !== 'done' && Date.now() < stopConfirmUntil;
     resetBtn.classList.toggle('is-confirming', confirming);
-    resetBtn.textContent = confirming ? fmt('confirmStopBtn') : fmt('stopBtn');
+    resetBtn.textContent = state.status === 'done'
+      ? fmt('editMenuBtn')
+      : confirming
+        ? fmt('confirmStopBtn')
+        : fmt('stopBtn');
   }
 
   function updateDishOffsetsOnly() {
@@ -4572,7 +4654,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     updateLiveReadouts();
   }
 
-  // Share menu via URL fragment (#menu=...) — zero server upload
+  // Share menu via URL fragment (#menu=...) plus plain-text start-order summary — zero server upload
   function buildShareUrl() {
     const payload = state.dishes.map(d => [d.name, d.minutes]);
     const encoded = encodeURIComponent(JSON.stringify(payload));
@@ -4582,18 +4664,37 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     return `${base}?lang=${encodeURIComponent(currentLang())}#menu=${encoded}`;
   }
 
+  function buildShareSummary() {
+    const schedule = computeSchedule(Date.now());
+    const useClock = state.mode === 'at' || state.status === 'running' || state.status === 'paused';
+    const steps = schedule.rows.map(row => {
+      const name = row.dish.name || fmt('defaultDish', { n: row.originalIndex + 1 });
+      const marker = useClock
+        ? formatClock(row.startAtMs)
+        : row.offsetMs > 500
+          ? '+' + formatShortOffset(row.offsetMs)
+          : '0:00';
+      return `${marker} ${name}`;
+    });
+    const finishLabel = useClock
+      ? fmt('serveAtSub', { time: formatClock(schedule.endMs) })
+      : `${formatDuration(schedule.maxMs)} · ${fmt('allDone')}`;
+    return `${steps.join(' → ')} → ${finishLabel}`;
+  }
+
   async function shareMenu() {
     const url = buildShareUrl();
+    const summary = buildShareSummary();
     if (typeof navigator.share === 'function') {
       try {
-        await navigator.share({ title: fmt('appName'), url });
+        await navigator.share({ title: fmt('appName'), text: summary, url });
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
       }
     }
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(`${summary}\n${url}`);
       showToast(fmt('shareCopied'));
     } catch {
       showToast(fmt('shareFailed', { url }), null, 5500);
@@ -4785,24 +4886,24 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   });
   el('shareMenuBtn').addEventListener('click', shareMenu);
 
-  el('presetBreakfast').addEventListener('click', () => {
-    state.dishes = presetDishes('breakfast');
-    state.activePreset = 'breakfast';
+  function applyPreset(presetId, labelKey) {
+    const prevDishes = state.dishes.map(d => ({ ...d }));
+    const prevPreset = state.activePreset;
+    state.dishes = presetDishes(presetId);
+    state.activePreset = presetId;
     persistState();
     renderAll();
-  });
-  el('presetDinner').addEventListener('click', () => {
-    state.dishes = presetDishes('dinner');
-    state.activePreset = 'dinner';
-    persistState();
-    renderAll();
-  });
-  el('presetPasta').addEventListener('click', () => {
-    state.dishes = presetDishes('pasta');
-    state.activePreset = 'pasta';
-    persistState();
-    renderAll();
-  });
+    showToast(fmt('presetLoaded', { name: fmt(labelKey) }), () => {
+      state.dishes = prevDishes;
+      state.activePreset = prevPreset;
+      persistState();
+      renderAll();
+    });
+  }
+
+  el('presetBreakfast').addEventListener('click', () => applyPreset('breakfast', 'presetBreakfast'));
+  el('presetDinner').addEventListener('click', () => applyPreset('dinner', 'presetDinner'));
+  el('presetPasta').addEventListener('click', () => applyPreset('pasta', 'presetPasta'));
 
   el('addDishBtn').addEventListener('click', () => {
     if (state.dishes.length >= MAX_DISHES) {
@@ -4838,9 +4939,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   el('toastUndo').addEventListener('click', () => {
     if (typeof undoAction === 'function') {
       const fn = undoAction;
-      undoAction = null;
-      el('toast').hidden = true;
-      if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+      hideToast();
       fn();
     }
   });

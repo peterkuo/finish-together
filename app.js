@@ -330,6 +330,7 @@
     const badge = el('wakeBadge');
     const text = el('wakeText');
     if (!badge || !text) return;
+    badge.hidden = state.status !== 'running';
     badge.classList.toggle('is-active', wakeState === 'active');
     badge.classList.toggle('is-warn', wakeState === 'unsupported');
     if (wakeState === 'active') text.textContent = fmt('wakeActive');
@@ -414,9 +415,20 @@
     }
   }
 
-  // Toast with optional Undo (fixed overlay; zero layout shift)
+  // Toast with optional Undo (Top Layer via Popover API; zero layout shift)
   let toastTimer = null;
   let undoAction = null;
+
+  function hideToast() {
+    const toast = el('toast');
+    if (!toast) return;
+    if (typeof toast.hidePopover === 'function') {
+      try { toast.hidePopover(); } catch {}
+    }
+    toast.hidden = true;
+    undoAction = null;
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+  }
 
   function showToast(message, undoFn = null, durationMs = 2600) {
     const toast = el('toast');
@@ -428,11 +440,10 @@
     undoAction = undoFn;
     undoBtn.hidden = !undoFn;
     toast.hidden = false;
-    toastTimer = setTimeout(() => {
-      toast.hidden = true;
-      undoAction = null;
-      toastTimer = null;
-    }, undoFn ? 4500 : durationMs);
+    if (typeof toast.showPopover === 'function') {
+      try { toast.showPopover(); } catch {}
+    }
+    toastTimer = setTimeout(hideToast, undoFn ? 4500 : durationMs);
   }
 
   // SVG circular dial static ticks
@@ -584,14 +595,21 @@
       const next = rows.find(r => r.phase === 'waiting');
       sub.textContent = next ? fmt('nextStartSub', { name: next.dish.name, time: formatShortOffset(next.startAtMs - now) }) : fmt('allCookingSub');
     }
+    primary.classList.toggle('is-long', primary.textContent.length >= 7);
 
     // Cue banner
     const cueBanner = el('cueBanner');
     const cueTitle = el('cueTitle');
     if (cueRows.length > 0 && state.status === 'running') {
-      cueTitle.textContent = cueRows.length === 1
-        ? fmt('cueTitleSingle', { name: cueRows[0].dish.name })
-        : fmt('cueTitleMulti', { n: cueRows.length });
+      if (cueRows.length === 1) {
+        const name = cueRows[0].dish.name || fmt('defaultDish', { n: cueRows[0].originalIndex + 1 });
+        cueTitle.textContent = fmt('cueTitleSingle', { name });
+      } else {
+        const names = cueRows
+          .map(r => r.dish.name || fmt('defaultDish', { n: r.originalIndex + 1 }))
+          .join(' · ');
+        cueTitle.textContent = `${fmt('cueTitleMulti', { n: cueRows.length })} — ${names}`;
+      }
       cueBanner.hidden = false;
     } else {
       cueBanner.hidden = true;
@@ -674,7 +692,8 @@
       minusBtn.textContent = '−';
       minusBtn.setAttribute('aria-label', fmt('decreaseMin'));
       minusBtn.addEventListener('click', () => {
-        dish.minutes = clampMinutes(Math.max(1, dish.minutes - 1));
+        const step = dish.minutes <= 1 ? 0.5 : 1;
+        dish.minutes = clampMinutes(Math.max(MIN_MINUTES, dish.minutes - step));
         minInput.value = String(dish.minutes);
         state.activePreset = null;
         persistState();
@@ -689,6 +708,14 @@
       minInput.step = '0.5';
       minInput.value = String(dish.minutes);
       minInput.setAttribute('aria-label', fmt('minutesUnit'));
+      minInput.addEventListener('input', () => {
+        const raw = Number(minInput.value);
+        if (!Number.isFinite(raw) || raw < MIN_MINUTES || raw > MAX_MINUTES) return;
+        dish.minutes = clampMinutes(raw);
+        state.activePreset = null;
+        persistState();
+        updateLiveReadouts();
+      });
       minInput.addEventListener('change', () => {
         dish.minutes = clampMinutes(minInput.value);
         minInput.value = String(dish.minutes);
@@ -744,8 +771,10 @@
   }
 
   function renderTimeline(schedule, now) {
+    const section = el('timelineSection');
     const list = el('timelineList');
-    if (!list) return;
+    if (section) section.hidden = state.status === 'idle';
+    if (!list || state.status === 'idle') return;
     list.replaceChildren();
 
     for (const row of schedule.rows) {
@@ -889,9 +918,13 @@
       resetBtn.hidden = false;
     }
 
-    const confirming = Date.now() < stopConfirmUntil;
+    const confirming = state.status !== 'done' && Date.now() < stopConfirmUntil;
     resetBtn.classList.toggle('is-confirming', confirming);
-    resetBtn.textContent = confirming ? fmt('confirmStopBtn') : fmt('stopBtn');
+    resetBtn.textContent = state.status === 'done'
+      ? fmt('editMenuBtn')
+      : confirming
+        ? fmt('confirmStopBtn')
+        : fmt('stopBtn');
   }
 
   function updateDishOffsetsOnly() {
@@ -1054,7 +1087,7 @@
     updateLiveReadouts();
   }
 
-  // Share menu via URL fragment (#menu=...) — zero server upload
+  // Share menu via URL fragment (#menu=...) plus plain-text start-order summary — zero server upload
   function buildShareUrl() {
     const payload = state.dishes.map(d => [d.name, d.minutes]);
     const encoded = encodeURIComponent(JSON.stringify(payload));
@@ -1064,18 +1097,37 @@
     return `${base}?lang=${encodeURIComponent(currentLang())}#menu=${encoded}`;
   }
 
+  function buildShareSummary() {
+    const schedule = computeSchedule(Date.now());
+    const useClock = state.mode === 'at' || state.status === 'running' || state.status === 'paused';
+    const steps = schedule.rows.map(row => {
+      const name = row.dish.name || fmt('defaultDish', { n: row.originalIndex + 1 });
+      const marker = useClock
+        ? formatClock(row.startAtMs)
+        : row.offsetMs > 500
+          ? '+' + formatShortOffset(row.offsetMs)
+          : '0:00';
+      return `${marker} ${name}`;
+    });
+    const finishLabel = useClock
+      ? fmt('serveAtSub', { time: formatClock(schedule.endMs) })
+      : `${formatDuration(schedule.maxMs)} · ${fmt('allDone')}`;
+    return `${steps.join(' → ')} → ${finishLabel}`;
+  }
+
   async function shareMenu() {
     const url = buildShareUrl();
+    const summary = buildShareSummary();
     if (typeof navigator.share === 'function') {
       try {
-        await navigator.share({ title: fmt('appName'), url });
+        await navigator.share({ title: fmt('appName'), text: summary, url });
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
       }
     }
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(`${summary}\n${url}`);
       showToast(fmt('shareCopied'));
     } catch {
       showToast(fmt('shareFailed', { url }), null, 5500);
@@ -1267,24 +1319,24 @@
   });
   el('shareMenuBtn').addEventListener('click', shareMenu);
 
-  el('presetBreakfast').addEventListener('click', () => {
-    state.dishes = presetDishes('breakfast');
-    state.activePreset = 'breakfast';
+  function applyPreset(presetId, labelKey) {
+    const prevDishes = state.dishes.map(d => ({ ...d }));
+    const prevPreset = state.activePreset;
+    state.dishes = presetDishes(presetId);
+    state.activePreset = presetId;
     persistState();
     renderAll();
-  });
-  el('presetDinner').addEventListener('click', () => {
-    state.dishes = presetDishes('dinner');
-    state.activePreset = 'dinner';
-    persistState();
-    renderAll();
-  });
-  el('presetPasta').addEventListener('click', () => {
-    state.dishes = presetDishes('pasta');
-    state.activePreset = 'pasta';
-    persistState();
-    renderAll();
-  });
+    showToast(fmt('presetLoaded', { name: fmt(labelKey) }), () => {
+      state.dishes = prevDishes;
+      state.activePreset = prevPreset;
+      persistState();
+      renderAll();
+    });
+  }
+
+  el('presetBreakfast').addEventListener('click', () => applyPreset('breakfast', 'presetBreakfast'));
+  el('presetDinner').addEventListener('click', () => applyPreset('dinner', 'presetDinner'));
+  el('presetPasta').addEventListener('click', () => applyPreset('pasta', 'presetPasta'));
 
   el('addDishBtn').addEventListener('click', () => {
     if (state.dishes.length >= MAX_DISHES) {
@@ -1320,9 +1372,7 @@
   el('toastUndo').addEventListener('click', () => {
     if (typeof undoAction === 'function') {
       const fn = undoAction;
-      undoAction = null;
-      el('toast').hidden = true;
-      if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+      hideToast();
       fn();
     }
   });
